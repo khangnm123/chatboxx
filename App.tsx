@@ -2,8 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { Header } from './components/Header';
 import { MessageBubble } from './components/MessageBubble';
 import { Message } from './types';
-import { sendMessageToGemini } from './services/geminiService';
-
+import { sendMessageToGroq } from "./services/gropServices";
 export default function App() {
   const [messages, setMessages] = useState<Message[]>([
     {
@@ -13,6 +12,7 @@ export default function App() {
       timestamp: new Date(),
     }
   ]);
+  
   const [inputValue, setInputValue] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -61,7 +61,7 @@ export default function App() {
       setMessages((prev) => [...prev, aiMessagePlaceholder]);
 
       let fullText = '';
-      const stream = sendMessageToGemini(userMessageText);
+      const stream = await sendMessageToGroq(inputValue);
 
       for await (const chunk of stream) {
         fullText += chunk;
@@ -88,7 +88,6 @@ export default function App() {
       setTimeout(() => inputRef.current?.focus(), 100);
     }
   };
-
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
