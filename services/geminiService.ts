@@ -4,10 +4,8 @@ import { SYSTEM_INSTRUCTION } from "../types";
 let chatSession: Chat | null = null;
 
 const getAiClient = () => {
-  const apiKey = process.env.API_KEY;
-  if (!apiKey) {
-    throw new Error("API_KEY not found in environment variables");
-  }
+const apiKey = import.meta.env.VITE_GEMINI_API_KEY;
+if (!apiKey) throw new Error("VITE_GEMINI_API_KEY not found");
   return new GoogleGenAI({ apiKey });
 };
 
